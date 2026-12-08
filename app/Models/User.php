@@ -2,43 +2,60 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
-use Laravel\Cashier\Billable;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Cashier\Billable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, Billable; // <-- Add Billable here
+    use HasFactory, Notifiable, Billable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'has_field_tool',
+        'trial_ends_at',
+    ];
 
-protected $fillable = [
-    'name', 'email', 'password', 'has_field_tool', 'trial_ends_at',
-];
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
 
-protected $casts = [
-    'email_verified_at' => 'datetime',
-    'password' => 'hashed',
-    'has_field_tool' => 'boolean', // Add this
-    'trial_ends_at' => 'datetime', // Add this
-];
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'has_field_tool' => 'boolean',
+            'trial_ends_at' => 'datetime',
         ];
+    }
+
+    public function companies(): BelongsToMany
+    {
+        return $this->belongsToMany(Company::class)
+            ->withPivot(['role', 'is_active'])
+            ->withTimestamps();
+    }
+
+    public function offlineDevices(): HasMany
+    {
+        return $this->hasMany(OfflineDevice::class);
+    }
+
+    public function sentCompanyInvitations(): HasMany
+    {
+        return $this->hasMany(
+            CompanyInvitation::class,
+            'invited_by'
+        );
     }
 }

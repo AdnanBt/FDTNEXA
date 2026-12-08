@@ -601,6 +601,110 @@ a.fx-card:focus-visible::after{opacity:1}
     </section>
     @endif
 
+<!-- Subscription Overview -->
+<section class="fx-sec" aria-labelledby="fx-subscriptions">
+    <h2 class="fx-h2" id="fx-subscriptions" style="margin-bottom:1.25rem">
+        My Subscriptions
+    </h2>
+
+    <div class="fx-g2">
+
+        <!-- Field Tool Subscription -->
+        <div class="fx-card" style="--a:var(--sky)">
+            <div class="fx-in">
+                <div class="fx-row fx-mid fx-gap">
+                    <span class="fx-ico">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 19V5h16v14H4z"/>
+                            <path d="M8 9h8M8 13h5"/>
+                        </svg>
+                    </span>
+
+                    <span class="fx-min">
+                        <span class="fx-t fx-blk" style="margin:0">
+                            Field Tool
+                        </span>
+
+                        <span class="fx-d fx-blk">
+                            $3.00 / month
+                        </span>
+                    </span>
+                </div>
+
+                <div style="margin-top:1rem">
+                    <strong>Status:</strong>
+                    {{ $fieldToolStatus }}
+                </div>
+
+                @if($fieldTrialActive)
+                    <p class="fx-d">
+                        {{ $trialDaysLeft }} trial day(s) remaining.
+                    </p>
+                @endif
+
+                @if($fieldCancellationDate)
+                    <p class="fx-d">
+                        Access ends:
+                        {{ $fieldCancellationDate->format('M j, Y') }}
+                    </p>
+                @endif
+
+                @if(!$fieldToolAccess)
+                    <p class="fx-d">
+                        Subscribe to unlock Field Tool.
+                    </p>
+                    <a href="{{ route('pricing') }}">View plans</a>
+                @endif
+            </div>
+        </div>
+
+        <!-- Bulk Generator Subscription -->
+        <div class="fx-card" style="--a:var(--teal)">
+            <div class="fx-in">
+                <div class="fx-row fx-mid fx-gap">
+                    <span class="fx-ico">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <path d="M3 9h18M9 21V9M15 21V9"/>
+                        </svg>
+                    </span>
+
+                    <span class="fx-min">
+                        <span class="fx-t fx-blk" style="margin:0">
+                            Bulk Generator
+                        </span>
+
+                        <span class="fx-d fx-blk">
+                            $5.00 / month or $60.00 / year
+                        </span>
+                    </span>
+                </div>
+
+                <div style="margin-top:1rem">
+                    <strong>Status:</strong>
+                    {{ $bulkGeneratorStatus }}
+                </div>
+
+                @if($bulkCancellationDate)
+                    <p class="fx-d">
+                        Access ends:
+                        {{ $bulkCancellationDate->format('M j, Y') }}
+                    </p>
+                @endif
+
+                @if(!$bulkGeneratorAccess)
+                    <p class="fx-d">
+                        Subscribe to unlock Bulk Generator.
+                    </p>
+                    <a href="{{ route('pricing') }}">View plans</a>
+                @endif
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
     <!-- Account & services -->
     <section class="fx-sec" aria-labelledby="fx-acc">
       <h2 class="fx-h2" id="fx-acc" style="margin-bottom:1.25rem">Account &amp; services</h2>
@@ -613,6 +717,22 @@ a.fx-card:focus-visible::after{opacity:1}
           <span class="fx-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
           <span class="fx-min"><span class="fx-t fx-blk" style="margin:0">My Profile</span><span class="fx-d fx-blk">Manage your account information and settings.</span></span>
         </div></a>
+<a href="{{ route('billing.portal') }}" class="fx-card" style="--a:#A78BFA">
+    <div class="fx-in fx-row fx-mid fx-gap">
+        <span class="fx-ico">
+            <svg viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <path d="M3 10h18M7 15h4"/>
+                <path d="m15 14 2 2 4-4"/>
+            </svg>
+        </span>
+        <span class="fx-min">
+            <span class="fx-t fx-blk" style="margin:0">Manage Subscription</span>
+            <span class="fx-d fx-blk">View, update or cancel your subscriptions securely through Stripe.</span>
+        </span>
+    </div>
+</a>
+
       </div>
     </section>
 

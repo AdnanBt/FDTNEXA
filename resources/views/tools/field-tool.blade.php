@@ -70,7 +70,13 @@
                         <p class="text-xs opacity-90">You have <span class="font-bold">{{ $days_left }}</span> days left.</p>
                     </div>
                 </div>
-                <a href="#" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-1 px-3 rounded shadow transition text-xs w-full sm:w-auto text-center">Upgrade for $1</a>
+                <form action="{{ route('buy.field.tool') }}" method="POST" class="w-full sm:w-auto">
+    @csrf
+    <button type="submit"
+        class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-1 px-3 rounded shadow transition text-xs w-full sm:w-auto">
+        Subscribe for $3/month
+    </button>
+</form>
             </div>
         @endif
 

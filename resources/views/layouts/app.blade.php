@@ -3,6 +3,8 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+         <meta name="theme-color" content="#0B1220">
+         <link rel="manifest" href="{{ asset('build/manifest.webmanifest') }}">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>FDTNexa | Engineering Software</title>

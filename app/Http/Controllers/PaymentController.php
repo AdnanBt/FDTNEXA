@@ -6,36 +6,91 @@ use Illuminate\Http\Request;
 
 class PaymentController extends Controller
 {
-    // 1. Buy Tool 1 for $1
+    /**
+     * Tool 1: Field Tool subscription — $3/month.
+     */
     public function buyFieldTool(Request $request)
     {
-        return $request->user()->checkoutCharge(100, 'Field Checklist Tool - Lifetime Access', 1, [
-            'success_url' => route('field-tool.index') . '?payment=success',
-            'cancel_url' => route('pricing') . '?payment=cancelled',
-        ]);
+        return $this->startCheckout(
+            request: $request,
+            subscriptionName: 'field_tool',
+            priceId: config('cashier.prices.field_tool'),
+            successRoute: 'field-tool.index'
+        );
     }
 
-    // 2. Subscribe to Tool 2 (Monthly)
+    /**
+     * Tool 2: Bulk Generator — $5/month.
+     */
     public function subscribeMonthly(Request $request)
     {
-        // PASTE YOUR STRIPE $5/MONTH PRICE ID HERE
-        $priceId = 'price_1XXXXXXXXXXXXXX'; 
-        
-        return $request->user()->newSubscription('pro', $priceId)->checkout([
-            'success_url' => route('bulk.index') . '?payment=success',
-            'cancel_url' => route('pricing') . '?payment=cancelled',
-        ]);
+        return $this->startCheckout(
+            request: $request,
+            subscriptionName: 'bulk_generator',
+            priceId: config('cashier.prices.bulk_monthly'),
+            successRoute: 'bulk.index'
+        );
     }
 
-    // 3. Subscribe to Tool 2 (Yearly)
+    /**
+     * Tool 2: Bulk Generator — $60/year.
+     */
     public function subscribeYearly(Request $request)
     {
-        // PASTE YOUR STRIPE $50/YEAR PRICE ID HERE
-        $priceId = 'price_1YYYYYYYYYYYYYY'; 
-        
-        return $request->user()->newSubscription('pro', $priceId)->checkout([
-            'success_url' => route('bulk.index') . '?payment=success',
-            'cancel_url' => route('pricing') . '?payment=cancelled',
-        ]);
+        return $this->startCheckout(
+            request: $request,
+            subscriptionName: 'bulk_generator',
+            priceId: config('cashier.prices.bulk_yearly'),
+            successRoute: 'bulk.index'
+        );
+    }
+
+    /**
+     * Open Stripe Customer Billing Portal.
+     */
+    public function billingPortal(Request $request)
+    {
+        $user = $request->user();
+
+        if (!$user->hasStripeId()) {
+            return redirect()
+                ->route('pricing')
+                ->with('error', 'No Stripe billing account was found.');
+        }
+
+        return $user->redirectToBillingPortal(
+            route('dashboard')
+        );
+    }
+
+    /**
+     * Create Stripe Checkout for an individual tool subscription.
+     */
+    private function startCheckout(
+        Request $request,
+        string $subscriptionName,
+        ?string $priceId,
+        string $successRoute
+    ) {
+        $user = $request->user();
+
+        if ($user->subscribed($subscriptionName)) {
+            return redirect()
+                ->route($successRoute)
+                ->with('info', 'You already have an active subscription for this tool.');
+        }
+
+        if (empty($priceId)) {
+            return redirect()
+                ->route('pricing')
+                ->with('error', 'Stripe pricing is not configured yet. Please try again later.');
+        }
+
+        return $user
+            ->newSubscription($subscriptionName, $priceId)
+            ->checkout([
+                'success_url' => route($successRoute) . '?payment=success',
+                'cancel_url' => route('pricing') . '?payment=cancelled',
+            ]);
     }
 }

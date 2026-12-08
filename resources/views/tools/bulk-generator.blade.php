@@ -135,7 +135,7 @@
                     </form>
                     <form action="{{ route('subscribe.yearly') }}" method="POST" class="w-full">
                         @csrf
-                        <button type="submit" class="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-gray-800 text-base font-medium text-white hover:bg-gray-900 focus:outline-none sm:text-sm">Subscribe $50/yr</button>
+                        <button type="submit" class="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-gray-800 text-base font-medium text-white hover:bg-gray-900 focus:outline-none sm:text-sm">Subscribe $6/yr</button>
                     </form>
                 </div>
             </div>

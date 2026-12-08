@@ -90,8 +90,20 @@
     </form>
 
     <div class="mt-8 pt-5 border-t border-gray-100 text-center">
-        <p class="text-xs text-slate-400">
-            © {{ date('Y') }} FDTNexa. Engineering Software.
-        </p>
-    </div>
+
+    <p class="text-sm text-slate-600 mb-4">
+        Don't have an account?
+        <a
+            href="{{ route('register') }}"
+            class="font-semibold text-cyan-700 hover:text-cyan-900 underline"
+        >
+            Create an account
+        </a>
+    </p>
+
+    <p class="text-xs text-slate-400">
+        © {{ date('Y') }} FDTNexa. Engineering Software.
+    </p>
+
+</div>
 </x-guest-layout>

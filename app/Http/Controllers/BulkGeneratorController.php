@@ -10,13 +10,35 @@ use Throwable;
 
 class BulkGeneratorController extends Controller
 {
-    public function index()
+    /**
+     * Check whether the user has an active Bulk Generator subscription.
+     */
+    private function hasBulkAccess(Request $request): bool
     {
+        return $request->user()->subscribed('bulk_generator');
+    }
+
+    public function index(Request $request)
+    {
+        if (!$this->hasBulkAccess($request)) {
+            return redirect()
+                ->route('pricing')
+                ->with(
+                    'error',
+                    'A Bulk Generator subscription is required. Choose $5/month or $60/year to continue.'
+                );
+        }
+
         return view('tools.bulk-generator');
     }
 
     public function generate(Request $request, SoilLayerGenerator $generator)
     {
+        // Protect the generation endpoint against direct POST requests.
+        if (!$this->hasBulkAccess($request)) {
+            abort(403, 'An active Bulk Generator subscription is required.');
+        }
+
         $validated = $request->validate([
             'master_file'  => 'required|file|mimes:xlsx',
             'total_layers' => 'required|integer|min:2|max:30',
@@ -30,15 +52,18 @@ class BulkGeneratorController extends Controller
 
         $total = (int) $validated['total_layers'];
 
-        // optional custom dates: "2026-03-26, 2026-03-28, ..."  (one per layer)
+        // Optional custom dates: one date per layer.
         $customDates = [];
         $text = trim((string) ($validated['custom_dates'] ?? ''));
+
         if ($text !== '') {
             $customDates = array_map('trim', explode(',', $text));
+
             if (count($customDates) !== $total) {
                 return back()->withInput()->with(
                     'error',
-                    'You provided ' . count($customDates) . " dates but need exactly {$total} dates."
+                    'You provided ' . count($customDates)
+                    . " dates but need exactly {$total} dates."
                 );
             }
         }
@@ -64,20 +89,21 @@ class BulkGeneratorController extends Controller
                 ]
             );
 
-              // Record successful bulk generation
-try {
-    DB::table('generation_logs')->insert([
-        'user_id'    => $request->user()->id,
-        'tool_type'  => 'bulk_generator',
-        'quantity'   => $total,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-} catch (Throwable $logError) {
-    Log::error('Bulk generation history could not be saved: ' . $logError->getMessage());
-}
-
-
+            // Record successful bulk generation.
+            try {
+                DB::table('generation_logs')->insert([
+                    'user_id'    => $request->user()->id,
+                    'tool_type'  => 'bulk_generator',
+                    'quantity'   => $total,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } catch (Throwable $logError) {
+                Log::error(
+                    'Bulk generation history could not be saved: '
+                    . $logError->getMessage()
+                );
+            }
 
             Log::debug('Bulk generator finished', [
                 'layers'  => $total,
@@ -86,15 +112,24 @@ try {
             ]);
 
             return response()
-                ->download($output, 'Bulk_Generated_' . date('Ymd_His') . '.xlsx', [
-                    'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                ])
+                ->download(
+                    $output,
+                    'Bulk_Generated_' . date('Ymd_His') . '.xlsx',
+                    [
+                        'Content-Type' =>
+                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    ]
+                )
                 ->deleteFileAfterSend(true);
+
         } catch (Throwable $e) {
             @unlink($output);
+
             Log::error('Bulk Generator Error: ' . $e->getMessage());
 
-            return back()->withInput()->with('error', 'Error: ' . $e->getMessage());
+            return back()
+                ->withInput()
+                ->with('error', 'Error: ' . $e->getMessage());
         }
     }
 }
