@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FieldToolService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -51,8 +55,10 @@ class FieldToolController extends Controller
             );
     }
 
-    public function generateExcel(Request $request)
-    {
+    public function generateExcel(
+        Request $request,
+        FieldToolService $fieldToolService
+    ) {
         $user = $request->user();
 
         // Check paid or legacy access.
@@ -81,6 +87,16 @@ class FieldToolController extends Controller
             'contract_no' => 'nullable|string|max:255',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        // Apply the shared engineering calculation and validation.
+        // This is the same service that the mobile API will use.
+        try {
+            $fieldToolService->calculate($data);
+        } catch (InvalidArgumentException $exception) {
+            throw ValidationException::withMessages([
+                'A' => [$exception->getMessage()],
+            ]);
+        }
 
         $templatePath = storage_path('app/templates/N10-9610.xlsx');
 
@@ -180,13 +196,13 @@ class FieldToolController extends Controller
                 'updated_at' => now(),
             ]);
         } catch (\Throwable $logError) {
-            \Illuminate\Support\Facades\Log::error(
+            Log::error(
                 'Field Tool generation history could not be saved: '
                 . $logError->getMessage()
             );
         }
 
-       // Download Excel
+        // Download Excel
         // Remove any accidental output that could corrupt the XLSX response.
         while (ob_get_level() > 0) {
             ob_end_clean();
