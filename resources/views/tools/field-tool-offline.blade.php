@@ -193,7 +193,7 @@ body.light-mode .text-4xl {
         class="theme-toggle"
         aria-label="Switch to sunlight mode"
     >
-        ☀️ Light Mode
+        ÃƒÂ¢Ã‹Å“Ã¢â€šÂ¬ÃƒÂ¯Ã‚Â¸Ã‚Â Light Mode
     </button>
 
     <div class="flex items-center gap-2 rounded-full border border-emerald-800 bg-emerald-950/50 px-4 py-2">
@@ -290,8 +290,89 @@ body.light-mode .text-4xl {
                     >
 
                     <p class="text-xs text-slate-500 mt-2">
-                        PNG or JPG · Maximum 2 MB · 760 × 100 px recommended
+                        PNG or JPG Ãƒâ€šÃ‚Â· Maximum 2 MB Ãƒâ€šÃ‚Â· 760 ÃƒÆ’Ã¢â‚¬â€ 100 px recommended
                     </p>
+                </div>
+
+
+                <div>
+                    <label class="field-label" for="rfi_no">
+                        RFI Number
+                    </label>
+                    <input
+                        class="field-input"
+                        type="text"
+                        id="rfi_no"
+                        maxlength="255"
+                        placeholder="Enter RFI number"
+                    >
+                </div>
+
+                <div>
+                    <label class="field-label" for="layer_ref">
+                        Layer Reference
+                    </label>
+                    <input
+                        class="field-input"
+                        type="text"
+                        id="layer_ref"
+                        maxlength="255"
+                        placeholder="Enter layer reference"
+                    >
+                </div>
+
+                <div>
+                    <label class="field-label" for="location">
+                        Location
+                    </label>
+                    <input
+                        class="field-input"
+                        type="text"
+                        id="location"
+                        maxlength="255"
+                        placeholder="Enter test location"
+                    >
+                </div>
+
+<div>
+    <label class="field-label" for="zone_identifier">
+        Zone Identifier
+    </label>
+    <input
+        class="field-input"
+        type="text"
+        id="zone_identifier"
+        maxlength="255"
+        placeholder="Enter zone identifier"
+    >
+</div>
+
+<div>
+    <label class="field-label" for="zone_reference">
+        Zone Reference
+    </label>
+    <input
+        class="field-input"
+        type="text"
+        id="zone_reference"
+        maxlength="255"
+        placeholder="Enter zone reference"
+    >
+</div>
+
+                <div>
+                    <label class="field-label" for="test_no">
+                        Test Number
+                    </label>
+                    <input
+                        class="field-input"
+                        type="number"
+                        id="test_no"
+                        min="1"
+                        max="5"
+                        step="1"
+                        placeholder="Enter test number (1ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“5)"
+                    >
                 </div>
 
             </div>
@@ -312,7 +393,7 @@ body.light-mode .text-4xl {
 
                 <div>
                     <label class="field-label" for="A">
-                        A — Sand Before (g)
+                        A ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Sand Before (g)
                     </label>
 
                     <input class="field-input measurement"
@@ -322,27 +403,56 @@ body.light-mode .text-4xl {
 
                 <div>
                     <label class="field-label" for="B">
-                        B — Sand After (g)
+                        B ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Sand After (g)
                     </label>
 
                     <input class="field-input measurement"
                         type="number" id="B" step="any"
                         min="0" required placeholder="e.g. 3380">
                 </div>
+<div>
+    <label class="field-label" for="D">
+        D ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Weight of Sand in Cone (g)
+    </label>
+
+    <input class="field-input measurement"
+        type="number" id="D" step="any"
+        min="0" required placeholder="Enter cone sand weight">
+</div>
+
+<div>
+    <label class="field-label" for="F">
+        F ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Unit Weight of Sand (g/cmÃƒâ€šÃ‚Â³)
+    </label>
+
+    <input class="field-input measurement"
+        type="number" id="F" step="any"
+        min="0.000001" required placeholder="Enter unit weight of sand">
+</div>
+
 
                 <div>
                     <label class="field-label" for="H">
-                        H — Wet Soil (g)
+                        H ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Wet Soil (g)
                     </label>
 
                     <input class="field-input measurement"
                         type="number" id="H" step="any"
                         min="0" required placeholder="e.g. 6500">
                 </div>
+                <div>
+    <label class="field-label" for="J">
+        J ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Weight of Container (g)
+    </label>
+
+    <input class="field-input measurement"
+        type="number" id="J" step="any"
+        min="0" required placeholder="Enter container weight">
+</div>
 
                 <div>
                     <label class="field-label" for="P">
-                        P — Moisture Content (%)
+                        P ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Moisture Content (%)
                     </label>
 
                     <input class="field-input measurement"
@@ -364,27 +474,44 @@ body.light-mode .text-4xl {
                 </p>
             </div>
 
+
             <div class="grid sm:grid-cols-2 gap-5">
 
                 <div>
                     <label class="field-label" for="M">
-                        M — Maximum Dry Density
+                        M ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Maximum Dry Density
                     </label>
 
                     <input class="field-input measurement"
                         type="number" id="M" step="any"
-                        min="0.000001" value="1.981" required>
+min="0.000001" required>
                 </div>
 
                 <div>
                     <label class="field-label" for="N">
-                        N — Optimum Moisture (%)
+                        N ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Optimum Moisture (%)
                     </label>
 
                     <input class="field-input measurement"
                         type="number" id="N" step="any"
-                        value="8.6" required>
+required>
                 </div>
+<div>
+    <label class="field-label" for="O">
+        O — Specified Compaction (%)
+    </label>
+
+    <input
+        class="field-input measurement"
+        type="number"
+        id="O"
+        step="any"
+        min="0"
+        max="100"
+        value="95"
+        required
+    >
+</div>
 
             </div>
 
@@ -409,7 +536,7 @@ body.light-mode .text-4xl {
 
                     <p id="dryDensity"
                         class="text-2xl sm:text-3xl font-bold mt-2">
-                        —
+                        ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
                     </p>
                 </div>
 
@@ -420,7 +547,7 @@ body.light-mode .text-4xl {
 
                     <p id="compaction"
     class="text-2xl sm:text-3xl font-bold mt-2">
-    —
+    ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
 </p>
 
 <p id="compactionStatus"
@@ -488,7 +615,7 @@ body.light-mode .text-4xl {
     </form>
 
     <footer class="text-center text-xs text-slate-500 mt-10 pb-5">
-        © {{ date('Y') }} FDTNexa · Geotechnical Engineering Software
+        Ãƒâ€šÃ‚Â© {{ date('Y') }} FDTNexa Ãƒâ€šÃ‚Â· Geotechnical Engineering Software
         <br>
         Product of DreamForge Studio
     </footer>
@@ -500,7 +627,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const form = document.getElementById('offlineFieldForm');
 
-    const fields = ['A', 'B', 'H', 'P', 'M', 'N'];
+    const fields = ['A', 'B', 'D', 'F', 'H', 'J', 'P', 'M', 'N', 'O'];
 
     const dryDensityElement = document.getElementById('dryDensity');
     const compactionElement = document.getElementById('compaction');
@@ -560,13 +687,13 @@ async function loadSavedReports() {
             info.className = 'text-xs text-slate-400 mt-2';
 
             info.textContent =
-                `Contract: ${report.contractNo || 'N/A'} · Date: ${report.testDate}`;
+                `Contract: ${report.contractNo || 'N/A'} Ãƒâ€šÃ‚Â· Date: ${report.testDate}`;
 
             const results = document.createElement('p');
             results.className = 'text-xs text-cyan-400 mt-2';
 
             results.textContent =
-                `Dry Density: ${Number(report.dryDensity).toFixed(3)} · Compaction: ${Number(report.compaction).toFixed(2)}%`;
+                `Dry Density: ${Number(report.dryDensity).toFixed(3)} Ãƒâ€šÃ‚Â· Compaction: ${Number(report.compaction).toFixed(2)}%`;
 
             details.append(title, info, results);
 
@@ -667,7 +794,7 @@ async function loadSavedReports() {
 // Load saved reports when the page opens.
 loadSavedReports();
 
-// Manual theme switching — Dark Mode is always the default.
+// Manual theme switching ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Dark Mode is always the default.
 const themeToggle = document.getElementById('themeToggle');
 
 themeToggle.addEventListener('click', () => {
@@ -675,8 +802,8 @@ themeToggle.addEventListener('click', () => {
     const isLight = document.body.classList.toggle('light-mode');
 
     themeToggle.textContent = isLight
-        ? '🌙 Dark Mode'
-        : '☀️ Light Mode';
+        ? 'ÃƒÂ°Ã…Â¸Ã…â€™Ã¢â€žÂ¢ Dark Mode'
+        : 'ÃƒÂ¢Ã‹Å“Ã¢â€šÂ¬ÃƒÂ¯Ã‚Â¸Ã‚Â Light Mode';
 
     themeToggle.setAttribute(
         'aria-label',
@@ -725,8 +852,8 @@ themeToggle.addEventListener('click', () => {
        if (hasEmptyField) {
     currentResults = null;
 
-    dryDensityElement.textContent = '—';
-    compactionElement.textContent = '—';
+    dryDensityElement.textContent = 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
+    compactionElement.textContent = 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
 
     compactionElement.style.color = '';
     compactionStatus.textContent = '';
@@ -742,12 +869,12 @@ themeToggle.addEventListener('click', () => {
 
         if (!currentResults.valid) {
 
-            dryDensityElement.textContent = '—';
-            compactionElement.textContent = '—';
+            dryDensityElement.textContent = 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
+            compactionElement.textContent = 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
             compactionElement.style.color = '';
             compactionStatus.textContent = '';
             calculationStatus.textContent =
-                'Invalid measurements. Check A, B, H, P and M.';
+                'Invalid measurements. Check all ten inputs: A, B, D, F, H, J, P, M, N and O. Also ensure N is within ±2 of P.';
 
             generateButton.disabled = true;
             return;
@@ -759,9 +886,9 @@ themeToggle.addEventListener('click', () => {
 compactionElement.textContent =
     currentResults.compaction.toFixed(2) + '%';
 
-// PASS / FAIL based on 95% compaction.
-const passed = currentResults.compaction >= 95;
-
+// PASS / FAIL based on the user's specified compaction.
+const specifiedCompaction = Number(data.O);
+const passed = currentResults.compaction >= specifiedCompaction;
 compactionElement.style.color = passed
     ? '#16a34a'
     : '#dc2626';
@@ -823,8 +950,24 @@ fields.forEach(id => {        document.getElementById(id).addEventListener(
             test_date:
                 document.getElementById('test_date').value,
 
-            logo
-        };
+            rfi_no:
+                document.getElementById('rfi_no').value.trim(),
+
+            layer_ref:
+                document.getElementById('layer_ref').value.trim(),
+
+            location:
+    document.getElementById('location').value.trim(),
+
+zone_identifier:
+    document.getElementById('zone_identifier').value.trim(),
+
+zone_reference:
+    document.getElementById('zone_reference').value.trim(),
+
+test_no:
+    document.getElementById('test_no').value,
+            logo        };
 
         generateButton.disabled = true;
         generateButton.textContent = 'Generating Excel...';

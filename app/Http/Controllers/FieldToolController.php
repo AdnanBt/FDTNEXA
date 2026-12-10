@@ -12,6 +12,7 @@ use InvalidArgumentException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class FieldToolController extends Controller
 {
@@ -76,20 +77,34 @@ class FieldToolController extends Controller
             );
         }
 
+        // Validate all nine engineering measurements and seven details.
         $data = $request->validate([
+            // Engineering measurements
             'A' => 'required|numeric',
             'B' => 'required|numeric',
+            'D' => 'required|numeric',
+            'F' => 'required|numeric',
             'H' => 'required|numeric',
+            'J' => 'required|numeric',
             'P' => 'required|numeric',
             'M' => 'required|numeric',
             'N' => 'required|numeric',
-            'project_title' => 'nullable|string|max:255',
-            'contract_no' => 'nullable|string|max:255',
+
+            // Project and test information
+            'project_title' => 'required|string|max:255',
+            'contract_no' => 'required|string|max:255',
+            'test_date' => 'required|date',
+            'rfi_no' => 'nullable|string|max:255',
+            'layer_ref' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'test_no' => 'required|integer|between:1,5',
+
+            // Optional logo
             'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         // Apply the shared engineering calculation and validation.
-        // This is the same service that the mobile API will use.
+        // This is the same service used by the mobile API.
         try {
             $fieldToolService->calculate($data);
         } catch (InvalidArgumentException $exception) {
@@ -107,32 +122,116 @@ class FieldToolController extends Controller
         $spreadsheet = IOFactory::load($templatePath);
         $sheet = $spreadsheet->getActiveSheet();
 
-        // 1. Inject Data
-        $sheet->setCellValue('G18', $data['A']);
-        $sheet->setCellValue('G19', $data['B']);
-        $sheet->setCellValue('G26', $data['H']);
-        $sheet->setCellValue('G35', $data['P']);
-        $sheet->setCellValue('G31', $data['M']);
-        $sheet->setCellValue('G32', $data['N']);
+        // Test number selects the Excel column:
+        // 1 = G, 2 = H, 3 = I, 4 = J, 5 = K.
+        $testColumn = chr(ord('G') + (int) $data['test_no'] - 1);
 
-        $sheet->setCellValue('D10', date('Y-m-d'));
+        // Measurement and formula rows.
+        // Clear existing sample values from all five test columns.
+        // Row 16 test headings are deliberately preserved.
+        $rowsToClear = [
+            18, 19, 20, 21, 22, 23, 24,
+            26, 27, 28, 29,
+            31, 32, 35, 36, 37,
+        ];
 
-        // 2. Inject Custom Header Text (Centered)
-        if (!empty($data['project_title'])) {
-            $sheet->setCellValue('C5', $data['project_title']);
-            $sheet->getStyle('C5')
+        foreach (['G', 'H', 'I', 'J', 'K'] as $column) {
+            foreach ($rowsToClear as $row) {
+                $sheet->setCellValue($column . $row, null);
+            }
+        }
+
+        // 1. Inject the nine user-entered measurements.
+        $measurementCells = [
+            18 => 'A',
+            19 => 'B',
+            21 => 'D',
+            23 => 'F',
+            26 => 'H',
+            27 => 'J',
+            31 => 'M',
+            32 => 'N',
+            35 => 'P',
+        ];
+
+        foreach ($measurementCells as $row => $field) {
+            $sheet->setCellValue(
+                $testColumn . $row,
+                (float) $data[$field]
+            );
+        }
+
+        // 2. Insert engineering formulas into the selected test column.
+        $sheet->setCellValue(
+            $testColumn . '20',
+            '=' . $testColumn . '18-' . $testColumn . '19'
+        );
+
+        $sheet->setCellValue(
+            $testColumn . '22',
+            '=' . $testColumn . '20-' . $testColumn . '21'
+        );
+
+        $sheet->setCellValue(
+            $testColumn . '24',
+            '=' . $testColumn . '22/' . $testColumn . '23'
+        );
+
+        $sheet->setCellValue(
+            $testColumn . '28',
+            '=' . $testColumn . '26-' . $testColumn . '27'
+        );
+
+        $sheet->setCellValue(
+            $testColumn . '29',
+            '=' . $testColumn . '28/' . $testColumn . '24'
+        );
+
+        $sheet->setCellValue(
+            $testColumn . '36',
+            '=' . $testColumn . '29/(' . $testColumn . '35+100)*100'
+        );
+
+        $sheet->setCellValue(
+            $testColumn . '37',
+            '=' . $testColumn . '36/' . $testColumn . '31*100'
+        );
+
+        // 3. Inject project and test information.
+        $headerCells = [
+            'C5' => $data['project_title'],
+            'C6' => $data['contract_no'],
+            'D9' => $data['rfi_no'] ?? '',
+            'D12' => $data['layer_ref'] ?? '',
+            'D14' => $data['location'] ?? '',
+        ];
+
+        foreach ($headerCells as $cell => $value) {
+            $sheet->setCellValue($cell, $value);
+
+            $sheet->getStyle($cell)
                 ->getAlignment()
                 ->setHorizontal(Alignment::HORIZONTAL_CENTER);
         }
 
-        if (!empty($data['contract_no'])) {
-            $sheet->setCellValue('C6', $data['contract_no']);
-            $sheet->getStyle('C6')
-                ->getAlignment()
-                ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        // Use the date supplied by the user, not the server's current date.
+        $testDate = \DateTimeImmutable::createFromFormat(
+            '!Y-m-d',
+            $data['test_date']
+        );
+
+        if (!$testDate) {
+            throw ValidationException::withMessages([
+                'test_date' => ['Please enter a valid test date.'],
+            ]);
         }
 
-        // 3. Inject Logo
+        $sheet->setCellValue(
+            'D10',
+            Date::PHPToExcel($testDate)
+        );
+
+        // 4. Inject optional company logo.
         if ($request->hasFile('logo')) {
             $imagePath = $request->file('logo')->getPathname();
 
@@ -151,7 +250,7 @@ class FieldToolController extends Controller
             $drawing->setWorksheet($sheet);
         }
 
-        // 4. Add FDTNexa watermark at the bottom-right (Row 40)
+        // 5. Add FDTNexa watermark at the bottom-right.
         $watermarkPath = public_path('images/fdtnexa-logo.png');
 
         if (file_exists($watermarkPath)) {
@@ -172,21 +271,21 @@ class FieldToolController extends Controller
             $watermark->setWorksheet($sheet);
         }
 
-        // 5. Generate Excel file
-        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        // 6. Generate Excel file.
+$writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+$writer->setPreCalculateFormulas(true);
 
-        $fileName = 'Field_Checklist_' . date('Ymd_His') . '.xlsx';
+$fileName = 'Field_Checklist_' . date('Ymd_His') . '.xlsx';
 
-        $outputPath = tempnam(sys_get_temp_dir(), 'fdt_');
+$outputPath = tempnam(sys_get_temp_dir(), 'fdt_');
 
-        try {
-            $writer->save($outputPath);
-        } catch (\Throwable $e) {
-            @unlink($outputPath);
-            throw $e;
-        }
-
-        // Record successful generation
+try {
+    $writer->save($outputPath);
+} catch (\Throwable $e) {
+    @unlink($outputPath);
+    throw $e;
+}
+        // 7. Record successful generation.
         try {
             DB::table('generation_logs')->insert([
                 'user_id' => $user->id,
@@ -202,8 +301,8 @@ class FieldToolController extends Controller
             );
         }
 
-        // Download Excel
-        // Remove any accidental output that could corrupt the XLSX response.
+        // 8. Download Excel.
+        // Remove accidental output that could corrupt the XLSX response.
         while (ob_get_level() > 0) {
             ob_end_clean();
         }

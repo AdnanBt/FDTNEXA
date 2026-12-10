@@ -46,17 +46,18 @@ class FieldToolController extends Controller
             ], 403);
         }
 
-        // Validate the six engineering measurements.
+        // Validate all nine engineering measurements.
         $data = $request->validate([
             'A' => ['required', 'numeric'],
             'B' => ['required', 'numeric'],
+            'D' => ['required', 'numeric'],
+            'F' => ['required', 'numeric'],
             'H' => ['required', 'numeric'],
+            'J' => ['required', 'numeric'],
             'P' => ['required', 'numeric'],
             'M' => ['required', 'numeric'],
             'N' => ['required', 'numeric'],
-        ]);
-
-        // Run the shared engineering calculation.
+        ]);        // Run the shared engineering calculation.
         try {
             $results = $fieldToolService->calculate($data);
         } catch (InvalidArgumentException $exception) {

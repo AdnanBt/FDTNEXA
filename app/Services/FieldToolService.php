@@ -10,13 +10,14 @@ class FieldToolService
      * Calculate Field Tool engineering results.
      *
      * Uses the same formulas and validation rules
-     * as the existing JavaScript offline calculator.
+     * as the offline JavaScript calculator.
      */
     public function calculate(array $data): array
     {
         $inputs = [];
 
-        foreach (['A', 'B', 'H', 'P', 'M', 'N'] as $field) {
+        // All nine measurements must come from the user.
+        foreach (['A', 'B', 'D', 'F', 'H', 'J', 'P', 'M', 'N'] as $field) {
             if (
                 !isset($data[$field]) ||
                 !is_numeric($data[$field]) ||
@@ -30,16 +31,24 @@ class FieldToolService
             $inputs[$field] = (float) $data[$field];
         }
 
+        // User-entered measurements.
         $A = $inputs['A'];
         $B = $inputs['B'];
+        $D = $inputs['D'];
+        $F = $inputs['F'];
         $H = $inputs['H'];
+        $J = $inputs['J'];
         $P = $inputs['P'];
         $M = $inputs['M'];
         $N = $inputs['N'];
 
+        // Validate measurements.
         if (
             $A <= $B ||
-            $H <= 306 ||
+            $D < 0 ||
+            $F <= 0 ||
+            $H <= $J ||
+            $J < 0 ||
             $P < 0 ||
             $M <= 0
         ) {
@@ -48,12 +57,14 @@ class FieldToolService
             );
         }
 
-        // Engineering constants.
-        $D = 1694;
-        $F = 1.56;
-        $J = 306;
+        // Optimum Moisture (N) must be within ±2 percentage points of P.
+        if ($N < ($P - 2) || $N > ($P + 2)) {
+            throw new InvalidArgumentException(
+                'Optimum Moisture (N) must be within ±2 of Moisture Content (P).'
+            );
+        }
 
-        // Existing Field Tool formulas.
+        // Existing engineering formulas — unchanged.
         $C = $A - $B;
         $E = $C - $D;
         $G = $E / $F;
