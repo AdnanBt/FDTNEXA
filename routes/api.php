@@ -3,15 +3,16 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\FieldToolController;
+use App\Http\Controllers\FieldToolController as WebFieldToolController;
 use Illuminate\Support\Facades\Route;
 
 // Public mobile authentication routes
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])
-    ->middleware('throttle:5,1');
+        ->middleware('throttle:5,1');
 
-Route::post('/login', [AuthController::class, 'login'])
-    ->middleware('throttle:10,1');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:10,1');
 
     // Public signed email verification link
     Route::get('/email/verify/{id}/{hash}', [
@@ -37,8 +38,16 @@ Route::post('/login', [AuthController::class, 'login'])
 Route::middleware(['auth:sanctum', 'throttle:30,1'])
     ->prefix('field-tool')
     ->group(function () {
+        // Live calculator endpoint (existing behavior)
         Route::post('/calculate', [
             FieldToolController::class,
             'calculate',
+        ])->middleware('verified');
+
+        // Excel generation reuses the existing web controller, including
+        // its Field Tool entitlement check, validation, template and logging.
+        Route::post('/generate', [
+            WebFieldToolController::class,
+            'generateExcel',
         ])->middleware('verified');
     });
