@@ -493,8 +493,9 @@ export async function generateFieldToolExcel(data) {
     const H = Number(data.H);
     const J = Number(data.J);
     const P = Number(data.P);
-    const M = Number(data.M);
-    const O = Number(data.O);
+const M = Number(data.M);
+const N = Number(data.N);
+const O = Number(data.O);
 
     // Engineering calculations.
     const C = A - B;
