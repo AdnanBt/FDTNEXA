@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\FieldToolController;
+use App\Http\Controllers\Api\BulkGeneratorController;
 use App\Http\Controllers\FieldToolController as WebFieldToolController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,16 +39,23 @@ Route::prefix('auth')->group(function () {
 Route::middleware(['auth:sanctum', 'throttle:30,1'])
     ->prefix('field-tool')
     ->group(function () {
-        // Live calculator endpoint (existing behavior)
         Route::post('/calculate', [
             FieldToolController::class,
             'calculate',
         ])->middleware('verified');
 
-        // Excel generation reuses the existing web controller, including
-        // its Field Tool entitlement check, validation, template and logging.
         Route::post('/generate', [
             WebFieldToolController::class,
             'generateExcel',
+        ])->middleware('verified');
+    });
+
+// Protected Bulk Generator API
+Route::middleware(['auth:sanctum', 'throttle:30,1'])
+    ->prefix('bulk-generator')
+    ->group(function () {
+        Route::post('/generate', [
+            BulkGeneratorController::class,
+            'generate',
         ])->middleware('verified');
     });
