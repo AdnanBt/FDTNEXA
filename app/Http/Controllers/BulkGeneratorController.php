@@ -110,8 +110,10 @@ class BulkGeneratorController extends Controller
                 'seconds' => round(microtime(true) - $started, 3),
                 'peak_mb' => round(memory_get_peak_usage(true) / 1048576),
             ]);
-
-            return response()
+            // Remove unwanted buffered output before sending the Excel file.
+            if (ob_get_level() > 0) {
+                ob_clean();
+            }            return response()
                 ->download(
                     $output,
                     'Bulk_Generated_' . date('Ymd_His') . '.xlsx',
