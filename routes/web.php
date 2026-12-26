@@ -34,7 +34,47 @@ Route::view('/privacy-policy', 'privacy-policy')
 Route::view('/terms-of-service', 'terms-of-service')
     ->name('terms.service');
 
+/*
+|--------------------------------------------------------------------------
+| XML Sitemap for Google
+|--------------------------------------------------------------------------
+*/
 
+Route::get('/sitemap.xml', function () {
+
+    $baseUrl = 'https://fdtnexa.dreamsforgestudio.com';
+
+    $pages = [
+        '/',
+        '/pricing',
+        '/privacy-policy',
+        '/terms-of-service',
+    ];
+
+    $urls = collect($pages)->map(function ($page) use ($baseUrl) {
+
+        $location = htmlspecialchars(
+            $baseUrl . $page,
+            ENT_XML1 | ENT_QUOTES,
+            'UTF-8'
+        );
+
+        return "    <url>\n"
+            . "        <loc>{$location}</loc>\n"
+            . "        <lastmod>" . now()->toDateString() . "</lastmod>\n"
+            . "    </url>";
+
+    })->implode("\n");
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n"
+        . $urls . "\n"
+        . '</urlset>';
+
+    return response($xml, 200)
+        ->header('Content-Type', 'application/xml; charset=UTF-8');
+
+});
 /*
 |--------------------------------------------------------------------------
 | Dashboard Route
