@@ -5,9 +5,20 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>FDTNexa | Engineering Software</title>
-    <meta name="description" content="FDTNexa helps engineering and field professionals prepare Field Density Test reports and generate bulk Excel reports efficiently.">
+ <title>FDTNexa | Field Density Test & Engineering Software</title>
+<meta name="description" content="Simplify field density testing with FDTNexa. Prepare engineering test reports and generate bulk Excel reports efficiently with practical tools for field professionals.">
+<link rel="canonical" href="https://fdtnexa.dreamsforgestudio.com/">
 
+<meta property="og:type" content="website">
+<meta property="og:title" content="FDTNexa | Field Density Test & Engineering Software">
+<meta property="og:description" content="Simplify field density testing with FDTNexa. Prepare engineering test reports and generate bulk Excel reports efficiently.">
+<meta property="og:url" content="https://fdtnexa.dreamsforgestudio.com/">
+<meta property="og:site_name" content="FDTNexa Engineering Software">
+<meta property="og:image" content="https://fdtnexa.dreamsforgestudio.com/images/fdtnexa-web-logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FDTNexa | Field Density Test & Engineering Software">
+<meta name="twitter:description" content="Practical engineering tools for field testing and efficient Excel reporting.">
+<meta name="twitter:image" content="https://fdtnexa.dreamsforgestudio.com/images/fdtnexa-web-logo.png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
