@@ -4,7 +4,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pricing | FDTNexa</title>
+    
+<title>FDTNexa Pricing | Engineering Software Plans</title>
+
+<meta name="description" content="Explore FDTNexa pricing plans for field density testing and bulk Excel report generation. Choose practical engineering tools for your reporting workflow.">
+
+<link rel="canonical" href="https://fdtnexa.dreamsforgestudio.com/pricing">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="FDTNexa Pricing | Engineering Software Plans">
+<meta property="og:description" content="Explore FDTNexa plans for field density testing and efficient bulk Excel report generation.">
+<meta property="og:url" content="https://fdtnexa.dreamsforgestudio.com/pricing">
+<meta property="og:site_name" content="FDTNexa Engineering Software">
+<meta property="og:image" content="https://fdtnexa.dreamsforgestudio.com/images/fdtnexa-web-logo.png">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FDTNexa Pricing | Engineering Software Plans">
+<meta name="twitter:description" content="Explore FDTNexa plans for field testing and engineering report generation.">
+<meta name="twitter:image" content="https://fdtnexa.dreamsforgestudio.com/images/fdtnexa-web-logo.png">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
